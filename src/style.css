@@ -43,11 +43,6 @@ h1 {
   width: min(320px, 100%);
 }
 
-.temporary-section h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-}
-
 .temporary-grid {
   overflow: hidden;
   border: 1px solid #aeb8c8;
@@ -200,14 +195,9 @@ h1 {
 }
 
 .tile-heading span,
-.instructions,
 .status {
   color: #536176;
   font-size: 0.875rem;
-}
-
-.instructions {
-  margin: 0.5rem 0;
 }
 
 .status {

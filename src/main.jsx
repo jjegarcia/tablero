@@ -52,7 +52,7 @@ function Board() {
   const [game, setGame] = useState(loadedGame.game)
   const [selectedId, setSelectedId] = useState(null)
   const [drag, setDrag] = useState(null)
-  const [message, setMessage] = useState('Select a tile, then select an empty square, or drag it to a grid.')
+  const [message, setMessage] = useState('')
   const [storageWarning, setStorageWarning] = useState(loadedGame.warning)
   const pointer = useRef(null)
   const suppressClick = useRef(false)
@@ -199,8 +199,7 @@ function Board() {
           ))}
         </div>
       </div>
-      <section className="temporary-section" aria-labelledby="temporary-heading">
-        <h2 id="temporary-heading">Temporary tiles</h2>
+      <section className="temporary-section" aria-label="Temporary tile area">
         <div className="temporary-grid" role="grid" aria-label="Temporary tile grid, 2 rows and 8 columns">
           {Array.from({ length: temporaryRows }, (_, row) => (
             <div className="temporary-row" role="row" key={row}>
@@ -229,12 +228,10 @@ function Board() {
         </div>
       </section>
       </div>
-      <section className="tile-section" aria-labelledby="tiles-heading">
+      <section className="tile-section" aria-label="Tile rack">
         <div className="tile-heading">
-          <h2 id="tiles-heading">Spanish tiles</h2>
           <span>{tiles.length - placedIds.size} remaining</span>
         </div>
-        <p className="instructions">Select a tile and an empty square, or drag a tile to either grid.</p>
         <p className="status" role="status">{message}</p>
         <button
           type="button"
