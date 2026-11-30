@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { placeTile, returnTile, tiles } from './tiles.js'
+import { moveGameTile, placeTile, returnGameTile, returnTile, tiles, undoGameMove } from './tiles.js'
 
 test('international Spanish set contains the expected tiles and scores', () => {
   const expected = {
@@ -48,4 +48,28 @@ test('tiles move between board and temporary grid without duplicates or overwrit
   assert.deepEqual(placeTile({}, first, 15, 'temporary'), { 'temporary-15': first })
   assert.throws(() => placeTile({}, first, 16, 'temporary'), RangeError)
   assert.throws(() => placeTile({}, first, 0, 'unknown'), /Unknown area/)
+})
+
+test('tile moves and returns can be undone in reverse order', () => {
+  const first = tiles[0].id
+  const second = tiles[1].id
+  const initial = { placements: {}, history: [] }
+  const onBoard = moveGameTile(initial, first, 0)
+  const temporary = moveGameTile(onBoard, first, 3, 'temporary')
+  const withSecond = moveGameTile(temporary, second, 224)
+  const returned = returnGameTile(withSecond, second)
+
+  assert.deepEqual(returned.placements, { 'temporary-3': first })
+  assert.deepEqual(undoGameMove(returned), withSecond)
+  assert.deepEqual(undoGameMove(undoGameMove(returned)).placements, { 'temporary-3': first })
+  assert.deepEqual(undoGameMove(undoGameMove(undoGameMove(returned))).placements, { 0: first })
+  assert.deepEqual(undoGameMove(undoGameMove(undoGameMove(undoGameMove(returned)))), initial)
+  assert.deepEqual(undoGameMove(initial), initial)
+})
+
+test('no-op tile actions do not create undo history', () => {
+  const first = tiles[0].id
+  const game = moveGameTile({ placements: {}, history: [] }, first, 0)
+  assert.equal(moveGameTile(game, first, 0), game)
+  assert.equal(returnGameTile(game, tiles[1].id), game)
 })

@@ -1,8 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getSquareType, gridSize } from './board.js'
-import { cellKey, placeTile, returnTile, temporaryColumns, temporaryRows, tiles } from './tiles.js'
+import { cellKey, moveGameTile, returnGameTile, temporaryColumns, temporaryRows, tiles, undoGameMove } from './tiles.js'
 import './style.css'
+
+const savedGameKey = 'tablero-game-state-v1'
+const tileIds = new Set(tiles.map((tile) => tile.id))
 
 const squareLabels = {
   'triple-word': { short: 'TW', description: 'Triple word score' },
@@ -12,15 +15,58 @@ const squareLabels = {
   start: { short: '★', description: 'Start, double word score' },
 }
 
+function validPlacements(placements) {
+  if (!placements || typeof placements !== 'object' || Array.isArray(placements)) return false
+  const tileIdsInPlay = new Set()
+  for (const [key, tileId] of Object.entries(placements)) {
+    const validBoardCell = /^(0|[1-9]\d*)$/.test(key) && Number(key) < gridSize * gridSize
+    const temporaryCell = /^temporary-(0|[1-9]\d*)$/.exec(key)
+    const validTemporaryCell = temporaryCell && Number(temporaryCell[1]) < temporaryColumns * temporaryRows
+    if ((!validBoardCell && !validTemporaryCell) || !tileIds.has(tileId) || tileIdsInPlay.has(tileId)) return false
+    tileIdsInPlay.add(tileId)
+  }
+  return true
+}
+
+function loadGame() {
+  try {
+    const saved = localStorage.getItem(savedGameKey)
+    if (!saved) return { game: { placements: {}, history: [] }, warning: '' }
+    const game = JSON.parse(saved)
+    if (
+      !game ||
+      !validPlacements(game.placements) ||
+      !Array.isArray(game.history) ||
+      !game.history.every(validPlacements)
+    ) {
+      return { game: { placements: {}, history: [] }, warning: 'Saved moves were invalid, so a new board was started.' }
+    }
+    return { game, warning: '' }
+  } catch {
+    return { game: { placements: {}, history: [] }, warning: 'Saved moves could not be loaded, so a new board was started.' }
+  }
+}
+
 function Board() {
-  const [placements, setPlacements] = useState({})
+  const [loadedGame] = useState(loadGame)
+  const [game, setGame] = useState(loadedGame.game)
   const [selectedId, setSelectedId] = useState(null)
   const [drag, setDrag] = useState(null)
-  const [message, setMessage] = useState('Select a tile, then select an empty square, or drag it to a grid.')
+  const [message, setMessage] = useState('')
+  const [storageWarning, setStorageWarning] = useState(loadedGame.warning)
   const pointer = useRef(null)
   const suppressClick = useRef(false)
   const tileById = Object.fromEntries(tiles.map((tile) => [tile.id, tile]))
+  const { placements } = game
   const placedIds = new Set(Object.values(placements))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(savedGameKey, JSON.stringify(game))
+    } catch {
+      setStorageWarning('Moves could not be saved in this browser.')
+    }
+  }, [game])
 
   function tileName(tile) {
     return tile.letter ? `${tile.letter}, ${tile.points} points` : 'Blank, 0 points'
@@ -42,7 +88,7 @@ function Board() {
       setMessage('That square is occupied. Choose an empty square.')
       return
     }
-    setPlacements((current) => placeTile(current, tileId, cellIndex, area))
+    setGame((current) => moveGameTile(current, tileId, cellIndex, area))
     setSelectedId(null)
     const location = area === 'board'
       ? `${String.fromCharCode(65 + Math.floor(cellIndex / gridSize))}${cellIndex % gridSize + 1}`
@@ -103,7 +149,7 @@ function Board() {
   return (
     <main className="board-page">
       <h1>Tablero</h1>
-      <div className="grids">
+      <div className="game-layout">
       <div className="board-layout">
         <div className="column-labels" aria-hidden="true">
           {Array.from({ length: gridSize }, (_, column) => (
@@ -153,8 +199,8 @@ function Board() {
           ))}
         </div>
       </div>
-      <section className="temporary-section" aria-labelledby="temporary-heading">
-        <h2 id="temporary-heading">Temporary tiles</h2>
+      <aside className="game-sidebar">
+      <section className="temporary-section" aria-label="Temporary tile area">
         <div className="temporary-grid" role="grid" aria-label="Temporary tile grid, 2 rows and 8 columns">
           {Array.from({ length: temporaryRows }, (_, row) => (
             <div className="temporary-row" role="row" key={row}>
@@ -182,32 +228,53 @@ function Board() {
           ))}
         </div>
       </section>
-      </div>
-      <section className="tile-section" aria-labelledby="tiles-heading">
-        <div className="tile-heading">
-          <h2 id="tiles-heading">Spanish tiles</h2>
-          <span>{tiles.length - placedIds.size} remaining</span>
-        </div>
-        <p className="instructions">Select a tile and an empty square, or drag a tile to either grid.</p>
+      <section className="tile-section" aria-label="Tile rack">
         <p className="status" role="status">{message}</p>
-        <button
-          type="button"
-          className="return-button"
-          disabled={!selectedId || !placedIds.has(selectedId)}
-          onClick={() => {
-            setPlacements((current) => returnTile(current, selectedId))
-            setMessage(`${tileName(tileById[selectedId])} returned to the tiles.`)
-            setSelectedId(null)
-          }}
-        >
-          Return selected tile
-        </button>
+        <div className="rack-controls">
+          <button
+            type="button"
+            className="return-button icon-button"
+            aria-label="Return selected tile"
+            title="Return selected tile"
+            disabled={!selectedId || !placedIds.has(selectedId)}
+            onClick={() => {
+              setGame((current) => returnGameTile(current, selectedId))
+              setMessage(`${tileName(tileById[selectedId])} returned to the tiles.`)
+              setSelectedId(null)
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="return-button icon-button"
+            aria-label="Undo last move"
+            title="Undo last move"
+            disabled={game.history.length === 0}
+            onClick={() => {
+              setGame(undoGameMove)
+              setSelectedId(null)
+              setMessage('Last tile move undone.')
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h9a7 7 0 0 1 0 14h-2" />
+            </svg>
+          </button>
+          <span className="remaining-count">{tiles.length - placedIds.size} remaining</span>
+        </div>
+        {storageWarning && <p className="storage-warning" role="alert">{storageWarning}</p>}
         <div className="tile-tray">
           {tiles.filter((tile) => !placedIds.has(tile.id)).map((tile) => (
             <div key={tile.id}>{tileButton(tile)}</div>
           ))}
         </div>
       </section>
+      </aside>
+      </div>
       {drag && (
         <div className="drag-preview" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
           <span>{tileById[drag.tileId].letter}</span>
