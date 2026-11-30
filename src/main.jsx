@@ -148,7 +148,6 @@ function Board() {
 
   return (
     <main className="board-page">
-      <h1>Tablero</h1>
       <div className="game-layout">
       <div className="board-layout">
         <div className="column-labels" aria-hidden="true">
