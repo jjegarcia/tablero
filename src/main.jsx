@@ -238,7 +238,9 @@ function Board() {
         <p className="status" role="status">{message}</p>
         <button
           type="button"
-          className="return-button"
+          className="return-button icon-button"
+          aria-label="Return selected tile"
+          title="Return selected tile"
           disabled={!selectedId || !placedIds.has(selectedId)}
           onClick={() => {
             setGame((current) => returnGameTile(current, selectedId))
@@ -246,11 +248,15 @@ function Board() {
             setSelectedId(null)
           }}
         >
-          Return selected tile
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+          </svg>
         </button>
         <button
           type="button"
-          className="return-button undo-button"
+          className="return-button undo-button icon-button"
+          aria-label="Undo last move"
+          title="Undo last move"
           disabled={game.history.length === 0}
           onClick={() => {
             setGame(undoGameMove)
@@ -258,7 +264,10 @@ function Board() {
             setMessage('Last tile move undone.')
           }}
         >
-          Undo last move
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h9a7 7 0 0 1 0 14h-2" />
+          </svg>
         </button>
         {storageWarning && <p className="storage-warning" role="alert">{storageWarning}</p>}
         <div className="tile-tray">
