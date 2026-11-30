@@ -49,3 +49,29 @@ export function placeTile(placements, tileId, cellIndex, area = 'board') {
 export function returnTile(placements, tileId) {
   return Object.fromEntries(Object.entries(placements).filter(([, id]) => id !== tileId))
 }
+
+function samePlacements(left, right) {
+  const leftEntries = Object.entries(left)
+  if (leftEntries.length !== Object.keys(right).length) return false
+  return leftEntries.every(([cell, tileId]) => right[cell] === tileId)
+}
+
+export function moveGameTile(game, tileId, cellIndex, area = 'board') {
+  const placements = placeTile(game.placements, tileId, cellIndex, area)
+  if (samePlacements(game.placements, placements)) return game
+  return { placements, history: [...game.history, game.placements] }
+}
+
+export function returnGameTile(game, tileId) {
+  const placements = returnTile(game.placements, tileId)
+  if (samePlacements(game.placements, placements)) return game
+  return { placements, history: [...game.history, game.placements] }
+}
+
+export function undoGameMove(game) {
+  if (game.history.length === 0) return game
+  return {
+    placements: game.history[game.history.length - 1],
+    history: game.history.slice(0, -1),
+  }
+}

@@ -230,6 +230,16 @@ h1 {
   cursor: default;
 }
 
+.undo-button {
+  margin-left: 0.5rem;
+}
+
+.storage-warning {
+  margin: 0 0 0.75rem;
+  color: #a3312a;
+  font-size: 0.875rem;
+}
+
 .tile-tray {
   display: flex;
   flex-wrap: wrap;
