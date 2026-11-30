@@ -149,7 +149,7 @@ function Board() {
   return (
     <main className="board-page">
       <h1>Tablero</h1>
-      <div className="grids">
+      <div className="game-layout">
       <div className="board-layout">
         <div className="column-labels" aria-hidden="true">
           {Array.from({ length: gridSize }, (_, column) => (
@@ -199,6 +199,7 @@ function Board() {
           ))}
         </div>
       </div>
+      <aside className="game-sidebar">
       <section className="temporary-section" aria-label="Temporary tile area">
         <div className="temporary-grid" role="grid" aria-label="Temporary tile grid, 2 rows and 8 columns">
           {Array.from({ length: temporaryRows }, (_, row) => (
@@ -227,45 +228,44 @@ function Board() {
           ))}
         </div>
       </section>
-      </div>
       <section className="tile-section" aria-label="Tile rack">
-        <div className="tile-heading">
-          <span>{tiles.length - placedIds.size} remaining</span>
-        </div>
         <p className="status" role="status">{message}</p>
-        <button
-          type="button"
-          className="return-button icon-button"
-          aria-label="Return selected tile"
-          title="Return selected tile"
-          disabled={!selectedId || !placedIds.has(selectedId)}
-          onClick={() => {
-            setGame((current) => returnGameTile(current, selectedId))
-            setMessage(`${tileName(tileById[selectedId])} returned to the tiles.`)
-            setSelectedId(null)
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className="return-button undo-button icon-button"
-          aria-label="Undo last move"
-          title="Undo last move"
-          disabled={game.history.length === 0}
-          onClick={() => {
-            setGame(undoGameMove)
-            setSelectedId(null)
-            setMessage('Last tile move undone.')
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 14 4 9l5-5" />
-            <path d="M4 9h9a7 7 0 0 1 0 14h-2" />
-          </svg>
-        </button>
+        <div className="rack-controls">
+          <button
+            type="button"
+            className="return-button icon-button"
+            aria-label="Return selected tile"
+            title="Return selected tile"
+            disabled={!selectedId || !placedIds.has(selectedId)}
+            onClick={() => {
+              setGame((current) => returnGameTile(current, selectedId))
+              setMessage(`${tileName(tileById[selectedId])} returned to the tiles.`)
+              setSelectedId(null)
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="return-button icon-button"
+            aria-label="Undo last move"
+            title="Undo last move"
+            disabled={game.history.length === 0}
+            onClick={() => {
+              setGame(undoGameMove)
+              setSelectedId(null)
+              setMessage('Last tile move undone.')
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h9a7 7 0 0 1 0 14h-2" />
+            </svg>
+          </button>
+          <span className="remaining-count">{tiles.length - placedIds.size} remaining</span>
+        </div>
         {storageWarning && <p className="storage-warning" role="alert">{storageWarning}</p>}
         <div className="tile-tray">
           {tiles.filter((tile) => !placedIds.has(tile.id)).map((tile) => (
@@ -273,6 +273,8 @@ function Board() {
           ))}
         </div>
       </section>
+      </aside>
+      </div>
       {drag && (
         <div className="drag-preview" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
           <span>{tileById[drag.tileId].letter}</span>
