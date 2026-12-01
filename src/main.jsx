@@ -233,6 +233,25 @@ function Board() {
           <button
             type="button"
             className="return-button icon-button"
+            aria-label="Restart game"
+            title="Restart game"
+            disabled={Object.keys(placements).length === 0 && game.history.length === 0}
+            onClick={() => {
+              setGame({ placements: {}, history: [] })
+              setSelectedId(null)
+              setDrag(null)
+              pointer.current = null
+              setMessage('Game restarted.')
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 1-2.34-5.66L20 8" />
+              <path d="M20 4v4h-4" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="return-button icon-button"
             aria-label="Return selected tile"
             title="Return selected tile"
             disabled={!selectedId || !placedIds.has(selectedId)}
