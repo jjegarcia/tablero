@@ -257,9 +257,19 @@ h1 {
 }
 
 .tile-tray {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 0.35rem;
+}
+
+.tile-tray > div {
+  min-width: 0;
+}
+
+.tile-tray .tile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .tile,
