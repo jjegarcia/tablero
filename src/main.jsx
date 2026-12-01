@@ -89,7 +89,6 @@ function Board() {
       return
     }
     setGame((current) => moveGameTile(current, tileId, cellIndex, area))
-    setSelectedId(null)
     const location = area === 'board'
       ? `${String.fromCharCode(65 + Math.floor(cellIndex / gridSize))}${cellIndex % gridSize + 1}`
       : `temporary row ${Math.floor(cellIndex / temporaryColumns) + 1}, column ${cellIndex % temporaryColumns + 1}`
@@ -258,7 +257,6 @@ function Board() {
             onClick={() => {
               setGame((current) => returnGameTile(current, selectedId))
               setMessage(`${tileName(tileById[selectedId])} returned to the tiles.`)
-              setSelectedId(null)
             }}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -273,7 +271,6 @@ function Board() {
             disabled={game.history.length === 0}
             onClick={() => {
               setGame(undoGameMove)
-              setSelectedId(null)
               setMessage('Last tile move undone.')
             }}
           >
