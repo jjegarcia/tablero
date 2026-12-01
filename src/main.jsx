@@ -106,6 +106,7 @@ function Board() {
     if (!active || active.id !== event.pointerId) return
     if (!active.moved && Math.hypot(event.clientX - active.x, event.clientY - active.y) < 6) return
     active.moved = true
+    setSelectedId(active.tileId)
     setDrag({ tileId: active.tileId, x: event.clientX, y: event.clientY })
   }
 
